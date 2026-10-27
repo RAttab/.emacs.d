@@ -234,17 +234,6 @@
 
 
 ;; -----------------------------------------------------------------------------
-;; rest
-;; -----------------------------------------------------------------------------
-
-(utils/require-package 'jq-mode)
-(utils/require-package 'restclient)
-
-(add-to-list 'load-path "~/.emacs.d/vendor/restclient" t)
-(unless (require 'restclient-jq nil t)
-  (message "restclient-jq not found: is vendor/ checked out?"))
-
-;; -----------------------------------------------------------------------------
 ;; scala
 ;; -----------------------------------------------------------------------------
 
