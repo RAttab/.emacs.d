@@ -57,7 +57,7 @@
 ;; -----------------------------------------------------------------------------
 
 (require 'whitespace)
-(setq whitespace-line-column 80)
+(setq whitespace-line-column 100)
 (setq whitespace-style '(face tabs lines-tail))
 
 ;; -----------------------------------------------------------------------------
@@ -263,3 +263,14 @@
 (utils/require-package 'zig-mode)
 
 (setq auto-mode-alist (append '(("\\.zig$" . zig-mode)) auto-mode-alist))
+
+
+;; -----------------------------------------------------------------------------
+;; glsl
+;; -----------------------------------------------------------------------------
+
+(utils/require-package 'glsl-mode)
+
+(add-to-list 'auto-mode-alist '("\\.glsl\\'" . glsl-mode))
+(add-to-list 'auto-mode-alist '("\\.vert\\'" . glsl-mode))
+(add-to-list 'auto-mode-alist '("\\.frag\\'" . glsl-mode))

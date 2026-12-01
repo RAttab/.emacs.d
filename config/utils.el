@@ -9,9 +9,13 @@
 ;; Elisp load
 ;; -----------------------------------------------------------------------------
 
+(defvar utils/package-archives-refreshed nil)
+
 (defun utils/require-package (package)
-  (when (not (require package nil t)) 
-    (when (not package-archive-contents) (package-refresh-contents))
+  (unless (require package nil t)
+    (unless utils/package-archives-refreshed
+      (package-refresh-contents)
+      (setq utils/package-archives-refreshed t))
     (package-install package)
     (require package)))
 
