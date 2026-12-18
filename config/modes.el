@@ -13,6 +13,9 @@
 
 (advice-add 'dired-find-file-other-window :around 'utils/reuse-window)
 (advice-add 'dired-display-file :around 'utils/reuse-window)
+(advice-add 'dired-mouse-find-file-other-window :around 'utils/reuse-window)
+(advice-add 'dired-other-window :around 'utils/reuse-window)
+(advice-add 'dired-jump-other-window :around 'utils/reuse-window)
 
 
 ;; -----------------------------------------------------------------------------

@@ -102,8 +102,13 @@
 ;; -----------------------------------------------------------------------------
 
 (defun utils/reuse-window (fn &rest args)
-  (let ((display-buffer-overriding-action
-         '((display-buffer-reuse-window display-buffer-use-some-window))))
+  (let ((pop-up-windows t)
+        (split-height-threshold nil)
+        (split-width-threshold 0)
+        (display-buffer-overriding-action
+         '((display-buffer-reuse-window
+            display-buffer-use-some-window
+            display-buffer-pop-up-window))))
     (apply fn args)))
 
 
