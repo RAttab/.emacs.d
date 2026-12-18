@@ -68,21 +68,6 @@
 (global-set-key (kbd "M-Q") 'unfill-paragraph)
 
 
-(defun find-source-file-recursive (dir)
-  "Recursively opens all the source files in a directory."
-  (interactive "fBase directory: ")
-
-  (dolist (file (directory-files dir))
-    (let ((path (expand-file-name file dir)))
-      (if (file-directory-p path)
-          (unless (string-match-p "^\\." file)
-            (find-source-file-recursive path))
-        (when (string-match-p "\\.\\(c\\|h\\|cpp\\|hpp\\|lisp\\|lm\\|S\\|sh\\|py\\|py\\|yml\\|yaml\\|scala\\|ex\\|exs\\)$" file)
-          (find-file path))))))
-
-(global-set-key (kbd "C-x r") 'find-source-file-recursive)
-
-
 ;; -----------------------------------------------------------------------------
 ;; Packages
 ;; -----------------------------------------------------------------------------
@@ -108,6 +93,7 @@
 
 ;; General stuff
 (utils/load-config "ui.el")
+(utils/load-config "project-files.el")
 (utils/load-config-if-exists "local.el")
 
 ;; Useful modes
