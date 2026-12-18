@@ -72,15 +72,52 @@ Returns the number of buffers closed."
             (setq closed (1+ closed))))))
     closed))
 
-(defun utils/project-open-files (files)
-  "Open FILES in the background without running `vc-refresh-state' per file.
-Skips files already visited by an open buffer.  Returns the number of
-newly opened files."
-  (let ((find-file-hook (remq 'vc-refresh-state find-file-hook))
+(defun utils/project-refresh-vc-on-display (window)
+  "Run `vc-refresh-state' in WINDOW's buffer, once.
+Meant for the buffer-local `window-buffer-change-functions', so that the
+VC state of a buffer is computed the first time it is displayed."
+  (with-current-buffer (window-buffer window)
+    (remove-hook 'window-buffer-change-functions
+                 #'utils/project-refresh-vc-on-display t)
+    (vc-refresh-state)))
+
+(defun utils/project-find-file-quietly (path)
+  "Visit PATH in the background and return its buffer.
+Skips the hooks that spawn processes for every file: `vc-refresh-state'
+and the tracked-file check of `magit-auto-revert-mode'."
+  (let ((find-file-hook
+         (seq-difference find-file-hook
+                         '(vc-refresh-state magit-auto-revert-mode-check-buffers)))
+        (after-change-major-mode-hook
+         (remq 'magit-auto-revert-mode-enable-in-buffers after-change-major-mode-hook)))
+    (find-file-noselect path)))
+
+(defun utils/project-setup-buffer (buf auto-revert)
+  "Stand in for the hooks skipped by `utils/project-find-file-quietly' in BUF.
+The VC state is refreshed when BUF is first displayed, and
+`auto-revert-mode' is enabled when AUTO-REVERT is non-nil."
+  (with-current-buffer buf
+    (add-hook 'window-buffer-change-functions
+              #'utils/project-refresh-vc-on-display nil t)
+    (when auto-revert
+      (auto-revert-mode 1))))
+
+(defun utils/project-magit-revert-p (tracked)
+  "Return non-nil if `magit-auto-revert-mode' would revert TRACKED files.
+TRACKED is non-nil when the files come from a VCS listing."
+  (and tracked
+       (bound-and-true-p magit-auto-revert-mode)
+       (not global-auto-revert-mode)))
+
+(defun utils/project-open-files (files tracked)
+  "Open FILES in the background, skipping files already visited.
+TRACKED is non-nil when FILES come from a VCS listing.  Returns the
+number of newly opened files."
+  (let ((auto-revert (utils/project-magit-revert-p tracked))
         (opened 0))
     (dolist (path files)
-      (unless (get-file-buffer path)
-        (find-file-noselect path)
+      (unless (find-buffer-visiting path)
+        (utils/project-setup-buffer (utils/project-find-file-quietly path) auto-revert)
         (setq opened (1+ opened))))
     opened))
 
@@ -95,7 +132,8 @@ newly opened files."
    (list (read-directory-name "Project directory: " (utils/project-default-dir))))
   (let* ((closed (utils/project-close-missing-buffers dir))
          (files (utils/project-list-files dir))
-         (opened (utils/project-open-files files)))
+         (tracked (project-current nil (expand-file-name dir)))
+         (opened (utils/project-open-files files tracked)))
     (message "Opened %d files, closed %d missing files." opened closed)))
 
 (global-set-key (kbd "C-x r") 'sync-project-files)
